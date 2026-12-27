@@ -95,7 +95,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p release-evidence
-          xcodebuild -project ios/AIEverydayLab.xcodeproj -scheme AIEverydayLab -destination "platform=iOS Simulator,id=$GUIDE_DEVICE" -parallel-testing-enabled NO -derivedDataPath ios/DerivedData -resultBundlePath release-evidence/native-tests CODE_SIGNING_ALLOWED=NO test | tee release-evidence/native-tests.log
+          xcodebuild -project ios/AIEverydayLab.xcodeproj -scheme AIEverydayLab -destination "platform=iOS Simulator,id=$GUIDE_DEVICE" -parallel-testing-enabled NO -derivedDataPath ios/DerivedData -resultBundlePath release-evidence/native-tests.xcresult CODE_SIGNING_ALLOWED=NO test | tee release-evidence/native-tests.log
           xcrun xcresulttool export attachments --path release-evidence/native-tests.xcresult --output-path release-evidence/screenshots
       - uses: actions/upload-artifact@v4
         if: always()

@@ -157,8 +157,8 @@ struct GuideWebView: UIViewRepresentable {
         var zoom = 1.0
         var motion = false
         func apply(_ view: WKWebView) {
-            view.pageZoom = zoom
-            view.evaluateJavaScript("document.documentElement.dataset.nativeShell = 'true'; document.documentElement.dataset.reduceMotion = '\(motion)'", completionHandler: nil)
+            view.pageZoom = 1.0
+            view.evaluateJavaScript("document.documentElement.dataset.nativeShell = 'true'; document.documentElement.dataset.reduceMotion = '\(motion)'; document.documentElement.style.setProperty('--native-font-scale','\(zoom)'); document.documentElement.dataset.nativeLarge = '\(zoom >= 1.5)'", completionHandler: nil)
         }
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { apply(webView); ready.wrappedValue = true; failed.wrappedValue = false }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { if (error as NSError).code != NSURLErrorCancelled { failed.wrappedValue = true; ready.wrappedValue = false } }
