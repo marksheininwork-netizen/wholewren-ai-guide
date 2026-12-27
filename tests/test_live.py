@@ -21,7 +21,12 @@ with sync_playwright() as p:
     context=browser.new_context(viewport={"width":390,"height":844})
     page=context.new_page()
     assert page.goto(base,timeout=30000).status==200
-    page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=30000)
+    for _ in range(60):
+        if page.evaluate("() => navigator.serviceWorker.controller !== null"):
+            break
+        time.sleep(0.5)
+    else:
+        raise AssertionError("Live worker did not activate")
     print("Activated live worker:",page.evaluate("navigator.serviceWorker.controller.scriptURL"))
     context.set_offline(True)
     page.reload(timeout=30000)
