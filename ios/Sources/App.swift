@@ -13,6 +13,9 @@ struct Home: View {
     @State private var showNotice = false
     @State private var share = false
     @State private var confirm = false
+    @State private var pageReady = false
+    @State private var loadFailed = false
+    @State private var loadID = UUID()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,8 +35,22 @@ struct Home: View {
                 }
             }.padding(.horizontal)
             Divider()
-            GuideWebView()
+            ZStack {
+                GuideWebView(pageReady: $pageReady, loadFailed: $loadFailed).id(loadID)
+                if !pageReady {
+                    VStack(spacing: 14) {
+                        if loadFailed {
+                            Text("Couldn’t open your guide").font(.headline)
+                            Button("Try again") { loadFailed = false; loadID = UUID() }
+                        } else {
+                            ProgressView()
+                            Text("Opening your offline guide…").font(.subheadline)
+                        }
+                    }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(uiColor: .systemBackground))
+                }
+            }
         }
+        .tint(Color(red: 0.04, green: 0.42, blue: 0.38))
         .sheet(isPresented: $share) { ShareSheet() }
         .alert("Study reminder", isPresented: $showNotice) {
             Button("OK", role: .cancel) {}
@@ -104,9 +121,11 @@ final class LocalAssets: NSObject, WKURLSchemeHandler {
 }
 
 struct GuideWebView: UIViewRepresentable {
+    @Binding var pageReady: Bool
+    @Binding var loadFailed: Bool
     @Environment(\.dynamicTypeSize) private var font
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(ready: $pageReady, failed: $loadFailed) }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -132,13 +151,18 @@ struct GuideWebView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+        let ready: Binding<Bool>
+        let failed: Binding<Bool>
+        init(ready: Binding<Bool>, failed: Binding<Bool>) { self.ready = ready; self.failed = failed }
         var zoom = 1.0
         var motion = false
         func apply(_ view: WKWebView) {
             view.pageZoom = zoom
             view.evaluateJavaScript("document.documentElement.dataset.nativeShell = 'true'; document.documentElement.dataset.reduceMotion = '\(motion)'", completionHandler: nil)
         }
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { apply(webView) }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { apply(webView); ready.wrappedValue = true; failed.wrappedValue = false }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { if (error as NSError).code != NSURLErrorCancelled { failed.wrappedValue = true; ready.wrappedValue = false } }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { if (error as NSError).code != NSURLErrorCancelled { failed.wrappedValue = true; ready.wrappedValue = false } }
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             if let url = action.request.url, url.absoluteString == "mailto:sales@wholewren.com", action.navigationType == .linkActivated { UIApplication.shared.open(url); decisionHandler(.cancel); return }
