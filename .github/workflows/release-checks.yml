@@ -61,3 +61,45 @@ jobs:
           name: unsigned-ios-simulator-app
           path: ios/DerivedData/Build/Products/Debug-iphonesimulator/AIEverydayLab.app
           retention-days: 3
+  native-test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iphone, ipad]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/assets.py && brew install xcodegen
+      - run: bash ios/build.sh simulator
+      - name: Choose a real available simulator
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: |
+          xcrun simctl list devices available -j > /tmp/guide-devices.json
+          python3 - <<'PY'
+          import json, os
+          d=json.load(open('/tmp/guide-devices.json'))['devices']
+          prefix='iPhone 17 Pro Max' if os.environ['FAMILY']=='iphone' else 'iPad Pro 13-inch'
+          candidates=[(runtime,item) for runtime,items in d.items() if 'iOS-' in runtime for item in items if item.get('isAvailable') and item['name'].startswith(prefix)]
+          assert candidates, 'Required screenshot simulator not available'
+          runtime,device=sorted(candidates,key=lambda x:tuple(int(v) for v in x[0].split('iOS-')[-1].split('-')),reverse=True)[0]
+          print(runtime,device['name'],device['udid'])
+          with open(os.environ['GITHUB_ENV'],'a') as out: out.write('GUIDE_DEVICE='+device['udid']+'\n')
+          PY
+          GUIDE_DEVICE=$(sed -n 's/^GUIDE_DEVICE=//p' "$GITHUB_ENV" | tail -1)
+          xcrun simctl boot "$GUIDE_DEVICE" || true
+          xcrun simctl bootstatus "$GUIDE_DEVICE" -b
+          xcrun simctl status_bar "$GUIDE_DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+      - name: Run native UI flow and capture screens
+        run: |
+          set -o pipefail
+          mkdir -p release-evidence
+          xcodebuild -project ios/AIEverydayLab.xcodeproj -scheme AIEverydayLab -destination "platform=iOS Simulator,id=$GUIDE_DEVICE" -parallel-testing-enabled NO -derivedDataPath ios/DerivedData -resultBundlePath release-evidence/native-tests CODE_SIGNING_ALLOWED=NO test | tee release-evidence/native-tests.log
+          xcrun xcresulttool export attachments --path release-evidence/native-tests.xcresult --output-path release-evidence/screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-test-${{ matrix.family }}
+          path: release-evidence
+          retention-days: 3
