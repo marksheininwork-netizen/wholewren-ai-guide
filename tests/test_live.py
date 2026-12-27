@@ -3,7 +3,7 @@ import hashlib,pathlib,time,urllib.request
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parents[1]/"web"
 base="https://marksheininwork-netizen.github.io/wholewren-ai-guide/"
-paths=["index.html","app.js","lessons.js","styles.css","manifest.webmanifest","sw.js","privacy.html","terms.html","support.html"]
+paths=["index.html","app.js","workspace.js","portal.js","lessons.js","styles.css","manifest.webmanifest","sw.js","privacy.html","terms.html","support.html"]
 for attempt in range(10):
     mismatch=[]
     for name in paths:
@@ -30,6 +30,7 @@ with sync_playwright() as p:
     print("Activated live worker:",page.evaluate("navigator.serviceWorker.controller.scriptURL"))
     context.set_offline(True)
     page.reload(timeout=30000)
+    page.get_by_role("button",name="Academy",exact=True).click()
     page.get_by_text("Learn AI, one step at a time.").wait_for(state="visible",timeout=15000)
     page.get_by_role("button",name="Learn",exact=True).click()
     page.get_by_role("heading",name="Learn at your pace").wait_for(state="visible",timeout=15000)

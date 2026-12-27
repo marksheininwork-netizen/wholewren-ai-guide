@@ -11,6 +11,7 @@ final class GuideUITests: XCTestCase {
     func testOfflineLearningAndSavedPrompts() throws {
         let app = XCUIApplication()
         app.launch()
+        let academy = app.buttons["Academy"]; XCTAssertTrue(academy.waitForExistence(timeout: 70)); academy.tap()
         let start = app.buttons["Start learning"]
         let resume = app.buttons["Continue learning"]
         XCTAssertTrue(start.waitForExistence(timeout: 70) || resume.exists)
@@ -28,7 +29,8 @@ final class GuideUITests: XCTestCase {
         capture("03-Saved")
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 70))
+        XCTAssertTrue(app.buttons["Academy"].waitForExistence(timeout: 70)); app.buttons["Academy"].tap()
+        XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 20))
         app.buttons["Saved"].tap()
         XCTAssertTrue(app.staticTexts["Draft a friendly email"].waitForExistence(timeout: 20))
         app.buttons["Learn"].tap()
@@ -38,7 +40,7 @@ final class GuideUITests: XCTestCase {
         app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Meet your new tool")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Meet your new tool"].waitForExistence(timeout: 20))
         capture("05-Lesson")
-        app.buttons["Today"].tap()
+        app.buttons["Academy"].tap()
         XCTAssertTrue(app.buttons["Start learning"].waitForExistence(timeout: 20) || app.buttons["Continue learning"].exists)
     }
 
@@ -68,7 +70,7 @@ final class GuideUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Study reminder removed."].waitForExistence(timeout: 10))
         app.alerts["Study reminder"].buttons["OK"].tap()
         menu.tap()
-        app.buttons["Share guide link"].tap()
+        app.buttons["Share Wholewren link"].tap()
         let close = app.buttons["Close"]
         XCTAssertTrue(close.waitForExistence(timeout: 15))
         capture("06-Share")
@@ -79,9 +81,9 @@ final class GuideUITests: XCTestCase {
     func testAccessibilityAudit() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.buttons["Learn"].waitForExistence(timeout: 70))
+        XCTAssertTrue(app.buttons["Academy"].waitForExistence(timeout: 70)); app.buttons["Academy"].tap()
         if #available(iOS 17.0, *) {
-            for name in ["Today","Learn","Practice","Saved"] {
+            for name in ["Overview","Learn","Practice","Saved"] {
                 app.buttons[name].tap()
                 capture("Accessibility-\(name)")
                 if name == "Learn" {
