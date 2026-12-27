@@ -75,4 +75,26 @@ final class GuideUITests: XCTestCase {
         close.tap()
         XCTAssertTrue(menu.waitForExistence(timeout: 10))
     }
+
+    func testAccessibilityAudit() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.buttons["Learn"].waitForExistence(timeout: 70))
+        if #available(iOS 17.0, *) {
+            for name in ["Today","Learn","Practice","Saved"] {
+                app.buttons[name].tap()
+                try app.performAccessibilityAudit(for: [.elementDetection, .sufficientElementDescription, .hitRegion, .contrast, .textClipped]) { issue in
+                    print("ACCESSIBILITY_AUDIT_FINDING \(issue.auditType) \(issue.compactDescription) | \(issue.detailedDescription) | \(issue.element?.debugDescription ?? "no element")")
+                    // Static labels and read-only progress indicators are not touch controls.
+                    if issue.auditType == .hitRegion, let element = issue.element {
+                        if element.elementType == .staticText { return true }
+                        if element.elementType == .other && element.label == "Lessons completed" { return true }
+                    }
+                    return false
+                }
+            }
+        } else {
+            throw XCTSkip("Audits require iOS 17 or later")
+        }
+    }
 }
