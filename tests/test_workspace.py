@@ -20,7 +20,7 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Studio",exact=True).click()
         page.get_by_role("button",name="Website project planner",exact=False).click()
         page.get_by_label("Business or concept").fill("Fictional studio")
-        page.get_by_label("Audience").fill("Small teams")
+        page.get_by_label("Audience",exact=True).fill("Small teams")
         check(f"{w} preview",page.get_by_text("Business or concept: Fictional studio",exact=False).is_visible())
         page.get_by_text("Define the goal and target audience",exact=True).click()
         page.get_by_role("button",name="Save plan",exact=True).click()
