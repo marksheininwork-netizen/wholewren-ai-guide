@@ -23,6 +23,12 @@ final class GuideUITests: XCTestCase {
         let save = app.buttons["Save to toolkit"]
         XCTAssertTrue(save.waitForExistence(timeout: 15))
         capture("02-Practice")
+        // On iPad the fixed navigation can obscure a below-fold action. Scroll the actual web view until the button is visible.
+        for _ in 0..<4 {
+            if save.isHittable { break }
+            app.webViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(save.isHittable, "Save to toolkit must be reachable by scrolling")
         save.tap()
         app.buttons["Saved"].tap()
         XCTAssertTrue(app.staticTexts["Draft a friendly email"].waitForExistence(timeout: 20))
