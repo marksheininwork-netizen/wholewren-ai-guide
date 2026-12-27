@@ -83,6 +83,11 @@ final class GuideUITests: XCTestCase {
         if #available(iOS 17.0, *) {
             for name in ["Today","Learn","Practice","Saved"] {
                 app.buttons[name].tap()
+                capture("Accessibility-\(name)")
+                if name == "Learn" {
+                    XCTAssertTrue(app.staticTexts["Learn at your pace"].waitForExistence(timeout: 15))
+                    XCTAssertTrue(app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Meet your new tool")).firstMatch.exists)
+                }
                 try app.performAccessibilityAudit(for: [.elementDetection, .sufficientElementDescription, .hitRegion, .contrast, .textClipped]) { issue in
                     print("ACCESSIBILITY_AUDIT_FINDING \(issue.auditType) \(issue.compactDescription) | \(issue.detailedDescription) | \(issue.element?.debugDescription ?? "no element")")
                     // Static labels and read-only progress indicators are not touch controls.
