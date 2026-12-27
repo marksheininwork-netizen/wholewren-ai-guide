@@ -1,0 +1,48 @@
+name: Test and deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/assets.py
+      - run: node --check web/app.js && node --check web/lessons.js && node --check web/sw.js
+      - run: pip install playwright==1.60.0 && python -m playwright install --with-deps chromium
+      - run: python tests/test_web.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  deploy:
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/assets.py && brew install xcodegen
+      - run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+      - run: bash ios/build.sh simulator
+      - name: Confirm simulator artifact
+        run: test -d ios/DerivedData/Build/Products/Debug-iphonesimulator/AIEverydayLab.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ios-simulator-app
+          path: ios/DerivedData/Build/Products/Debug-iphonesimulator/AIEverydayLab.app
+          retention-days: 3
