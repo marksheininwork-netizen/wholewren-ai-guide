@@ -90,7 +90,7 @@ jobs:
           GUIDE_DEVICE=$(sed -n 's/^GUIDE_DEVICE=//p' "$GITHUB_ENV" | tail -1)
           xcrun simctl boot "$GUIDE_DEVICE" || true
           xcrun simctl bootstatus "$GUIDE_DEVICE" -b
-          xcrun simctl status_bar "$GUIDE_DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+          xcrun simctl status_bar "$GUIDE_DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100 || echo 'Status bar override unavailable; use actual simulator status bar.'
       - name: Run native UI flow and capture screens
         run: |
           set -o pipefail
