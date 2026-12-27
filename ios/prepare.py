@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an offline-only asset bundle from the checked-in web release."""
+"""Build an offline-first asset bundle from the checked-in web release."""
 from pathlib import Path
 import argparse, json, re, shutil, struct
 p = argparse.ArgumentParser()
@@ -18,7 +18,7 @@ raw = icon.read_bytes()
 if raw[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", raw[16:24]) != (1024, 1024):
     raise SystemExit("App icon must be a 1024x1024 PNG")
 csp = ("default-src study-guide://local; script-src study-guide://local 'unsafe-inline'; style-src study-guide://local 'unsafe-inline'; "
-       "img-src study-guide://local data:; font-src study-guide://local; connect-src 'none'; object-src 'none'; frame-src 'none'; "
+       "img-src study-guide://local data:; font-src study-guide://local; connect-src https://miyufzrrvjuaczggsmtk.supabase.co; object-src 'none'; frame-src 'none'; "
        "form-action 'none'; base-uri 'none'")
 allowed = {".html", ".css", ".js", ".mjs", ".json", ".webmanifest", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".woff2", ".ico", ".txt"}
 for item in sorted(web.rglob("*")):

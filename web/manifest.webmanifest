@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Wholewren AI Guide",
-  "short_name": "AI Guide",
-  "description": "Practical, offline AI literacy lessons, prompts and practice.",
+  "name": "Wholewren",
+  "short_name": "Wholewren",
+  "description": "AI Academy, client portal and project planning studio.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#faf4e7",
-  "theme_color": "#142634",
+  "theme_color": "#241d1b",
   "lang": "en",
   "icons": [
     {
@@ -31,6 +31,7 @@
     }
   ],
   "categories": [
+    "business",
     "education",
     "productivity"
   ],

@@ -1,3 +1,4 @@
+import os
 import contextlib, threading, functools, http.server, pathlib, json
 from playwright.sync_api import sync_playwright
 root=pathlib.Path(__file__).resolve().parent.parent
@@ -11,11 +12,11 @@ def check(k, val):
     assert val,k
     results.append(k)
 with sync_playwright() as p:
-    browser=p.chromium.launch(args=["--no-sandbox"])
+    browser=p.chromium.launch(args=["--no-sandbox"],executable_path=os.environ.get("CHROMIUM_PATH"))
     for dims in [(320,640),(390,844),(768,1024),(1280,900)]:
         page=browser.new_page(viewport={"width":dims[0],"height":dims[1]})
         errs=[];page.on("pageerror",lambda e:errs.append(str(e)))
-        page.goto(base);page.wait_for_selector("h1")
+        page.goto(base);page.wait_for_selector("h1");page.get_by_role("button",name="Academy",exact=True).click();page.get_by_text("Learn AI, one step at a time.").wait_for()
         check(f"{dims} homepage", page.get_by_text("Learn AI, one step at a time.").is_visible())
         check(f"{dims} no overflow",page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         page.get_by_role("button",name="Start learning").click()
@@ -51,6 +52,7 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Cancel",exact=True).click()
         check(f"{dims} cancel reset",page.get_by_role("heading",name="Clear your local data?").count()==0)
         page.get_by_role("button",name="Clear progress and saved prompts").click();page.get_by_role("button",name="Clear data",exact=True).click()
+        page.get_by_role("button",name="Academy",exact=True).click()
         page.get_by_role("button",name="Saved",exact=True).click()
         page.get_by_text("Nothing saved yet").wait_for()
         check(f"{dims} reset",page.get_by_text("Nothing saved yet").is_visible())
@@ -59,7 +61,7 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":390,"height":844})
     page.goto(base);page.evaluate("navigator.serviceWorker.ready")
     page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=10000)
-    page.context.set_offline(True);page.reload()
+    page.context.set_offline(True);page.reload();page.get_by_role("button",name="Academy",exact=True).click();page.get_by_text("Learn AI, one step at a time.").wait_for()
     check("offline homepage",page.get_by_text("Learn AI, one step at a time.").is_visible())
     page.get_by_role("button",name="Learn",exact=True).click()
     page.get_by_role("heading",name="Learn at your pace").wait_for()
@@ -106,7 +108,7 @@ with sync_playwright() as p:
     page.close()
     for dims in [(320,640),(440,956),(768,1024)]:
         page=browser.new_page(viewport={"width":dims[0],"height":dims[1]})
-        page.goto(base)
+        page.goto(base);page.get_by_role("button",name="Academy",exact=True).click()
         page.evaluate("() => { document.documentElement.style.setProperty('--native-font-scale','2.24'); document.documentElement.dataset.nativeLarge='true'; }")
         check(f"{dims} native maximum font reflow homepage", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         page.get_by_role("button",name="Learn",exact=True).click()

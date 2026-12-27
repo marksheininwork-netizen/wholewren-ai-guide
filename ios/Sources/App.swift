@@ -20,7 +20,7 @@ struct Home: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Wholewren AI Guide").font(.headline).accessibilityAddTraits(.isHeader)
+                Text("Wholewren").font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Menu {
                     Button("Set daily study reminder at 6 PM", systemImage: "bell") { confirm = true }
@@ -31,7 +31,7 @@ struct Home: View {
                             report("Study reminder removed.")
                         }
                     }
-                    Button("Share guide link", systemImage: "square.and.arrow.up") {
+                    Button("Share Wholewren link", systemImage: "square.and.arrow.up") {
                         Task { @MainActor in
                             try? await Task.sleep(nanoseconds: 400_000_000)
                             share = true
@@ -48,17 +48,17 @@ struct Home: View {
                 if !pageReady {
                     VStack(spacing: 14) {
                         if loadFailed {
-                            Text("Couldn’t open your guide").font(.headline)
+                            Text("Couldn’t open Wholewren").font(.headline)
                             Button("Try again") { loadFailed = false; loadID = UUID() }
                         } else {
                             ProgressView()
-                            Text("Opening your offline guide…").font(.subheadline)
+                            Text("Opening your workspace…").font(.subheadline)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(uiColor: .systemBackground))
                 }
             }
         }
-        .tint(Color(red: 0.04, green: 0.42, blue: 0.38))
+        .tint(Color(red: 0.58, green: 0.24, blue: 0.15))
         .sheet(isPresented: $share) { ShareSheet() }
         .alert("Study reminder", isPresented: $showNotice) {
             Button("OK", role: .cancel) {}
@@ -79,7 +79,7 @@ struct Home: View {
             }
             let content = UNMutableNotificationContent()
             content.title = "A little AI practice"
-            content.body = "Open Wholewren AI Guide for a short lesson."
+            content.body = "Open Wholewren for a short lesson."
             content.sound = .default
             let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: 18, minute: 0), repeats: true)
             try await center.add(UNNotificationRequest(identifier: "daily-study", content: content, trigger: trigger))
@@ -142,7 +142,7 @@ struct GuideWebView: UIViewRepresentable {
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.allowsLinkPreview = false
-        view.accessibilityLabel = "Offline AI lessons"
+        view.accessibilityLabel = "Wholewren workspace"
         view.load(URLRequest(url: LocalAssets.root))
         return view
     }

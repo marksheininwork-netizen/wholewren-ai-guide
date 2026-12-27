@@ -2,6 +2,8 @@ name: Test and deploy
 on:
   workflow_dispatch:
   push:
+    branches: [main, wholewren-release]
+  pull_request:
     branches: [main]
 permissions:
   contents: read
@@ -18,10 +20,16 @@ jobs:
       - run: node --check web/app.js && node --check web/lessons.js && node --check web/sw.js
       - run: pip install playwright==1.60.0 && python -m playwright install --with-deps chromium
       - run: python tests/test_web.py
+      - run: python tests/test_workspace.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tests/test_portal.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     concurrency:
       group: pages-deploy
       cancel-in-progress: false

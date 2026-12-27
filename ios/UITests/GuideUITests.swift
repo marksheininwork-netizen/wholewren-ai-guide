@@ -11,6 +11,7 @@ final class GuideUITests: XCTestCase {
     func testOfflineLearningAndSavedPrompts() throws {
         let app = XCUIApplication()
         app.launch()
+        let academy = app.buttons["Academy"]; XCTAssertTrue(academy.waitForExistence(timeout: 70)); academy.tap()
         let start = app.buttons["Start learning"]
         let resume = app.buttons["Continue learning"]
         XCTAssertTrue(start.waitForExistence(timeout: 70) || resume.exists)
@@ -22,13 +23,20 @@ final class GuideUITests: XCTestCase {
         let save = app.buttons["Save to toolkit"]
         XCTAssertTrue(save.waitForExistence(timeout: 15))
         capture("02-Practice")
+        // On iPad the fixed navigation can obscure a below-fold action. Scroll the actual web view until the button is visible.
+        for _ in 0..<4 {
+            if save.isHittable { break }
+            app.webViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(save.isHittable, "Save to toolkit must be reachable by scrolling")
         save.tap()
         app.buttons["Saved"].tap()
         XCTAssertTrue(app.staticTexts["Draft a friendly email"].waitForExistence(timeout: 20))
         capture("03-Saved")
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 70))
+        XCTAssertTrue(app.buttons["Academy"].waitForExistence(timeout: 70)); app.buttons["Academy"].tap()
+        XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 20))
         app.buttons["Saved"].tap()
         XCTAssertTrue(app.staticTexts["Draft a friendly email"].waitForExistence(timeout: 20))
         app.buttons["Learn"].tap()
@@ -38,7 +46,7 @@ final class GuideUITests: XCTestCase {
         app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Meet your new tool")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Meet your new tool"].waitForExistence(timeout: 20))
         capture("05-Lesson")
-        app.buttons["Today"].tap()
+        app.buttons["Academy"].tap()
         XCTAssertTrue(app.buttons["Start learning"].waitForExistence(timeout: 20) || app.buttons["Continue learning"].exists)
     }
 
@@ -68,7 +76,7 @@ final class GuideUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Study reminder removed."].waitForExistence(timeout: 10))
         app.alerts["Study reminder"].buttons["OK"].tap()
         menu.tap()
-        app.buttons["Share guide link"].tap()
+        app.buttons["Share Wholewren link"].tap()
         let close = app.buttons["Close"]
         XCTAssertTrue(close.waitForExistence(timeout: 15))
         capture("06-Share")
@@ -79,9 +87,9 @@ final class GuideUITests: XCTestCase {
     func testAccessibilityAudit() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.buttons["Learn"].waitForExistence(timeout: 70))
+        XCTAssertTrue(app.buttons["Academy"].waitForExistence(timeout: 70)); app.buttons["Academy"].tap()
         if #available(iOS 17.0, *) {
-            for name in ["Today","Learn","Practice","Saved"] {
+            for name in ["Overview","Learn","Practice","Saved"] {
                 app.buttons[name].tap()
                 capture("Accessibility-\(name)")
                 if name == "Learn" {
@@ -102,4 +110,30 @@ final class GuideUITests: XCTestCase {
             throw XCTSkip("Audits require iOS 17 or later")
         }
     }
+
+    func testExpandedWorkspace() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Build something better."].waitForExistence(timeout: 60))
+        capture("Wholewren-Home")
+        app.buttons["Studio"].tap()
+        XCTAssertTrue(app.staticTexts["Make ideas tangible."].waitForExistence(timeout: 15))
+        capture("Wholewren-Studio")
+        let planner = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Website project planner")).firstMatch
+        XCTAssertTrue(planner.waitForExistence(timeout: 10))
+        planner.tap()
+        XCTAssertTrue(app.staticTexts["Website project planner"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Save plan"].exists)
+        capture("Wholewren-WebsitePlanner")
+        app.buttons["Portal"].tap()
+        XCTAssertTrue(app.buttons["Try sample workspace"].waitForExistence(timeout: 15))
+        capture("Wholewren-Portal")
+        app.buttons["Try sample workspace"].tap()
+        XCTAssertTrue(app.staticTexts["Harbor Studio website"].waitForExistence(timeout: 10))
+        capture("Wholewren-PortalSample")
+        app.buttons["Account"].tap()
+        XCTAssertTrue(app.buttons["Manage client account"].waitForExistence(timeout: 10))
+        capture("Wholewren-Account")
+    }
+
 }
