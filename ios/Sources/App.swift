@@ -26,9 +26,17 @@ struct Home: View {
                     Button("Set daily study reminder at 6 PM", systemImage: "bell") { confirm = true }
                     Button("Remove study reminder", systemImage: "bell.slash") {
                         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["daily-study"])
-                        report("Study reminder removed.")
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 400_000_000)
+                            report("Study reminder removed.")
+                        }
                     }
-                    Button("Share guide link", systemImage: "square.and.arrow.up") { share = true }
+                    Button("Share guide link", systemImage: "square.and.arrow.up") {
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 400_000_000)
+                            share = true
+                        }
+                    }
                 } label: {
                     Image(systemName: "ellipsis.circle").font(.title2).frame(minWidth: 44, minHeight: 44)
                         .accessibilityLabel("Study and sharing options")
