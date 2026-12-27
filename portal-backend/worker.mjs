@@ -26,12 +26,17 @@ async function respond(req,env){
  if(path==="/health"&&method==="GET")return {ok:true};
  if(path==="/login"&&method==="POST"){
   const b=await body(req);
-  if(!TOKEN.test(b.accessKey||""))problem(401,"Invalid or expired access key.");
-  const t=now(),bucket=await hash((req.headers.get("cf-connecting-ip")||"unknown")+":"+Math.floor(t/600));
+  if(typeof b.accessKey!=="string"||!TOKEN.test(b.accessKey))problem(401,"Invalid or expired access key.");
+  const t=now(),window=Math.floor(t/600);
+  // Global and per-key limits; do not trust client-supplied forwarding headers.
+  // Access keys have 256 bits of entropy and buckets expire after 20 minutes.
+  const limits=[[await hash("global:"+window),120],[await hash("key:"+b.accessKey+":"+window),15]];
   await run(db,"DELETE FROM login_limits WHERE expires<?",t);
-  await run(db,"INSERT INTO login_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1",bucket,t+1200);
-  const count=await one(db,"SELECT hits FROM login_limits WHERE bucket=?",bucket);
-  if(count.hits>15)problem(429,"Too many sign-in attempts. Try again later.");
+  for(const [bucket,max] of limits){
+    await run(db,"INSERT INTO login_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=login_limits.hits+1 WHERE login_limits.hits<=?",bucket,t+1200,max);
+    const count=await one(db,"SELECT hits FROM login_limits WHERE bucket=?",bucket);
+    if(count.hits>max)problem(429,"Too many sign-in attempts. Try again later.");
+  }
   const account=await one(db,"SELECT id,label,role FROM accounts WHERE access_hash=? AND access_expires>?",await hash(b.accessKey),t);
   if(!account)problem(401,"Invalid or expired access key.");
   const session=token();
