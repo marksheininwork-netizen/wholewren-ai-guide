@@ -104,4 +104,30 @@ final class GuideUITests: XCTestCase {
             throw XCTSkip("Audits require iOS 17 or later")
         }
     }
+
+    func testExpandedWorkspace() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Build something better."].waitForExistence(timeout: 60))
+        capture("Wholewren-Home")
+        app.buttons["Studio"].tap()
+        XCTAssertTrue(app.staticTexts["Make ideas tangible."].waitForExistence(timeout: 15))
+        capture("Wholewren-Studio")
+        let planner = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Website project planner")).firstMatch
+        XCTAssertTrue(planner.waitForExistence(timeout: 10))
+        planner.tap()
+        XCTAssertTrue(app.staticTexts["Website project planner"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Save plan"].exists)
+        capture("Wholewren-WebsitePlanner")
+        app.buttons["Portal"].tap()
+        XCTAssertTrue(app.buttons["Try sample workspace"].waitForExistence(timeout: 15))
+        capture("Wholewren-Portal")
+        app.buttons["Try sample workspace"].tap()
+        XCTAssertTrue(app.staticTexts["Harbor Studio website"].waitForExistence(timeout: 10))
+        capture("Wholewren-PortalSample")
+        app.buttons["Account"].tap()
+        XCTAssertTrue(app.buttons["Manage client account"].waitForExistence(timeout: 10))
+        capture("Wholewren-Account")
+    }
+
 }
