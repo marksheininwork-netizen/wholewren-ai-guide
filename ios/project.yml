@@ -30,6 +30,16 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
+  GuideUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: AIEverydayLab
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.wholewren.aiguide.uitests
 schemes:
   AIEverydayLab:
     build:
@@ -37,5 +47,9 @@ schemes:
         AIEverydayLab: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - GuideUITests
     archive:
       config: Release
