@@ -61,7 +61,7 @@ async function respond(req,env){
  if(path==="/requests/status"&&method==="POST"){const b=await body(req);await run(db,"UPDATE requests SET status=? WHERE id=?",status(b.status,requestStates),id(b.id));return {ok:true}}
  problem(404,"Not found.");
 }
-export default {async fetch(req,env){
+export default {async scheduled(event,env){const t=now();await env.DB.batch([stmt(env.DB,"DELETE FROM sessions WHERE expires<=?",t),stmt(env.DB,"DELETE FROM login_limits WHERE expires<=?",t)])},async fetch(req,env){
  const origin=req.headers.get("Origin"),headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Vary":"Origin","Referrer-Policy":"no-referrer"};
  if(origin&&ORIGINS.has(origin)){headers["Access-Control-Allow-Origin"]=origin;headers["Access-Control-Allow-Headers"]="authorization, content-type";headers["Access-Control-Allow-Methods"]="GET, POST, DELETE, OPTIONS";headers["Access-Control-Max-Age"]="600"}
  if(origin&&!ORIGINS.has(origin))return new Response(JSON.stringify({error:"Origin not allowed."}),{status:403,headers});

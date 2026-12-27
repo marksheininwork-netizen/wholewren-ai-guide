@@ -59,4 +59,5 @@ await code("logged out session denied",401,"/workspace","GET",undefined,c3.sessi
 await code("owner delete blocked",403,"/account","DELETE",{confirm:"DELETE"},owner.session);
 for(let i=0;i<15;i++)await run("/login","POST",{accessKey:"c".repeat(64)},undefined,undefined,"192.0.2.2");
 await code("rate limit enforced",429,"/login","POST",{accessKey:"c".repeat(64)},undefined,undefined,"192.0.2.2");
+db.prepare("INSERT INTO sessions VALUES(?,?,?)").run("expired-session",ownerId,t-1); db.prepare("INSERT INTO login_limits VALUES(?,?,?)").run("expired-bucket",1,t-1); await worker.scheduled({},env); check("expired sessions cleaned",!db.prepare("SELECT hash FROM sessions WHERE hash=?").get("expired-session"));check("expired rate-limit buckets cleaned",!db.prepare("SELECT bucket FROM login_limits WHERE bucket=?").get("expired-bucket"));
 console.log(JSON.stringify({passed:checks.length,checks},null,2))
