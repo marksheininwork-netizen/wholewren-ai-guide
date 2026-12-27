@@ -1,4 +1,4 @@
-const CACHE="wren-ai-91697215fb38d20a71c6";
+const CACHE="wren-ai-ca8aaeca6d7977972b15";
 const FILES=["./","./index.html","./styles.css","./lessons.js","./app.js","./workspace.js","./portal.js","./manifest.webmanifest","./icons/mark.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./privacy.html","./terms.html","./support.html"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:"reload"}))))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("wren-ai-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

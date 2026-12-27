@@ -58,7 +58,7 @@ struct Home: View {
                 }
             }
         }
-        .tint(Color(red: 0.04, green: 0.42, blue: 0.38))
+        .tint(Color(red: 0.58, green: 0.24, blue: 0.15))
         .sheet(isPresented: $share) { ShareSheet() }
         .alert("Study reminder", isPresented: $showNotice) {
             Button("OK", role: .cancel) {}
