@@ -41,4 +41,38 @@ final class GuideUITests: XCTestCase {
         app.buttons["Today"].tap()
         XCTAssertTrue(app.buttons["Start learning"].waitForExistence(timeout: 20) || app.buttons["Continue learning"].exists)
     }
+
+    func testLocalReminderAndShare() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let menu = app.buttons["Study and sharing options"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 70))
+        menu.tap()
+        let schedule = app.buttons["Set daily study reminder at 6 PM"]
+        XCTAssertTrue(schedule.waitForExistence(timeout: 10))
+        schedule.tap()
+        let confirm = app.buttons["Remind me daily at 6 PM"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.tap()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 5) {
+            allow.tap()
+        }
+        let ok = app.alerts["Study reminder"].buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Daily reminder set for 6 PM on this device."].exists)
+        ok.tap()
+        menu.tap()
+        app.buttons["Remove study reminder"].tap()
+        XCTAssertTrue(app.staticTexts["Study reminder removed."].waitForExistence(timeout: 10))
+        app.alerts["Study reminder"].buttons["OK"].tap()
+        menu.tap()
+        app.buttons["Share guide link"].tap()
+        let close = app.buttons["Close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 15))
+        capture("06-Share")
+        close.tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: 10))
+    }
 }
